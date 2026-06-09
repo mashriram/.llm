@@ -1,0 +1,8 @@
+/target
+.llm_tuning_cache/
+*.llm
+*.safetensors
+*.gguf
+**/*.rs.bk
+Cargo.lock
+gemma-4-E2B-it/

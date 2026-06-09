@@ -1,0 +1,10 @@
+[package]
+name = "llm-scheduler"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+llm-engine = { path = "../llm-engine" }
+llm-memory = { path = "../llm-memory" }
+crossbeam = { workspace = true }
+rand = { workspace = true }

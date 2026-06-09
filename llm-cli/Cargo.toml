@@ -1,0 +1,17 @@
+[package]
+name = "llm-cli"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+llm-parser = { path = "../llm-parser" }
+llm-hw = { path = "../llm-hw" }
+llm-kernels = { path = "../llm-kernels" }
+llm-memory = { path = "../llm-memory" }
+llm-engine = { path = "../llm-engine" }
+llm-scheduler = { path = "../llm-scheduler" }
+llm-agent = { path = "../llm-agent" }
+clap = { workspace = true }
+bytemuck = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

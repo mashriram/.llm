@@ -1,0 +1,11 @@
+[package]
+name = "llm-parser"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+memmap2 = { workspace = true }
+bytemuck = { workspace = true }
+rand = { workspace = true }

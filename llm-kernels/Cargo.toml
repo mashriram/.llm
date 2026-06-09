@@ -1,0 +1,12 @@
+[package]
+name = "llm-kernels"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+llm-hw = { path = "../llm-hw" }
+bytemuck = { workspace = true }
+cubecl = { workspace = true, features = ["wgpu", "cuda"] }
+
+[dev-dependencies]
+wgpu = "0.20"

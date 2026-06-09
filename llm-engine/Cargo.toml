@@ -1,0 +1,9 @@
+[package]
+name = "llm-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+llm-kernels = { path = "../llm-kernels" }
+llm-memory = { path = "../llm-memory" }
+bytemuck = { workspace = true }
