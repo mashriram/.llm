@@ -1,0 +1,42 @@
+services:
+  dotllm-peer-1:
+    image: dotllm-node:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: serve --model /app/gemma-4-E2B-it-model.llm --host 0.0.0.0 --port 8080 --peer-port 9091
+    volumes:
+      - /home/shri/learning/llm:/app
+    networks:
+      - dotllm-network
+
+  dotllm-peer-2:
+    image: dotllm-node:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: serve --model /app/gemma-4-E2B-it-model.llm --host 0.0.0.0 --port 8080 --peer-port 9091
+    volumes:
+      - /home/shri/learning/llm:/app
+    networks:
+      - dotllm-network
+
+  dotllm-coordinator:
+    image: dotllm-node:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: serve --model /app/gemma-4-E2B-it-model.llm --host 0.0.0.0 --port 8080 --peers dotllm-peer-1:9091,dotllm-peer-2:9091
+    ports:
+      - "8080:8080"
+    volumes:
+      - /home/shri/learning/llm:/app
+    networks:
+      - dotllm-network
+    depends_on:
+      - dotllm-peer-1
+      - dotllm-peer-2
+
+networks:
+  dotllm-network:
+    driver: bridge

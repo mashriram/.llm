@@ -11,7 +11,9 @@ llm-memory = { path = "../llm-memory" }
 llm-engine = { path = "../llm-engine" }
 llm-scheduler = { path = "../llm-scheduler" }
 llm-agent = { path = "../llm-agent" }
+candle-core = { workspace = true }
 clap = { workspace = true }
 bytemuck = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+ureq = { version = "2.9" }

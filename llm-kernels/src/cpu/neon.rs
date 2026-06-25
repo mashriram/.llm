@@ -24,12 +24,15 @@ pub unsafe fn gemm_int8_neon(
                     let b_ptr = b.add(dot * n + col);
                     // Load 4 bytes and sign extend to i32
                     let b_bytes = std::slice::from_raw_parts(b_ptr, 4);
-                    let b_vec = vld1q_s32([
-                        b_bytes[0] as i32,
-                        b_bytes[1] as i32,
-                        b_bytes[2] as i32,
-                        b_bytes[3] as i32,
-                    ].as_ptr());
+                    let b_vec = vld1q_s32(
+                        [
+                            b_bytes[0] as i32,
+                            b_bytes[1] as i32,
+                            b_bytes[2] as i32,
+                            b_bytes[3] as i32,
+                        ]
+                        .as_ptr(),
+                    );
 
                     // Accumulate product
                     acc = vaddq_s32(acc, vmulq_s32(a_broadcast, b_vec));

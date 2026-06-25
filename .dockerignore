@@ -1,0 +1,37 @@
+# Ignore directories
+target
+target/
+target/**
+gemma-4-E2B-it
+gemma-4-E2B-it/
+gemma-4-E2B-it/**
+shelf
+shelf/
+shelf/**
+.venv
+.venv/
+.venv/**
+.git
+.git/
+.git/**
+.llm_tuning_cache
+.llm_tuning_cache/
+.llm_tuning_cache/**
+
+# Ignore large binary files
+*.llm
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pdf
+*.zip
+*.tar.gz
+Math_to_Metal.pdf
+
+# Ignore other files
+pyproject.toml
+uv.lock
+idea.md
+plan.md
+DEVELOPER_GUIDE.md

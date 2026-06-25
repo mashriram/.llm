@@ -9,5 +9,7 @@ pub unsafe fn gemm_int8_cuda(
 ) {
     // When executing in a GPU-native build, this dynamically loads PTX assembly instructions.
     // In our CPU-only development backplane, it throws a warning or runs a scalar fallback.
-    panic!("CUDA JIT kernel execution was dispatched but no CUDA-enabled GPU was detected at startup.");
+    panic!(
+        "CUDA JIT kernel execution was dispatched but no CUDA-enabled GPU was detected at startup."
+    );
 }

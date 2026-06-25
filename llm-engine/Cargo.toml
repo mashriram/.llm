@@ -6,4 +6,14 @@ edition = "2021"
 [dependencies]
 llm-kernels = { path = "../llm-kernels" }
 llm-memory = { path = "../llm-memory" }
+llm-parser = { path = "../llm-parser" }
+llm-hw = { path = "../llm-hw" }
 bytemuck = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rayon = { workspace = true }
+candle-core = { workspace = true }
+candle-nn = { workspace = true }
+candle-transformers = { workspace = true }
+half = { workspace = true }
+

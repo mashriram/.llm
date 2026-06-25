@@ -138,7 +138,11 @@ pub fn launch_fused_rmsnorm_swiglu_gpu<R: Runtime>(
     client.sync(cubecl::client::SyncType::Wait);
 
     let result_bytes = client.read(output_buffer.binding());
-    println!("result_bytes len: {}, bytes: {:?}", result_bytes.len(), result_bytes);
+    println!(
+        "result_bytes len: {}, bytes: {:?}",
+        result_bytes.len(),
+        result_bytes
+    );
     let result_slice: &[f32] = bytemuck::cast_slice(&result_bytes);
     println!("result_slice (cast): {:?}", result_slice);
     output.copy_from_slice(&result_slice[0..size]);

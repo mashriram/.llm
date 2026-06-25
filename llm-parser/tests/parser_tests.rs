@@ -1,4 +1,4 @@
-use llm_parser::{LlmWriter, LlmReader, LlmMetadata, DataType, QuantType, align_to};
+use llm_parser::{align_to, DataType, LlmMetadata, LlmReader, LlmWriter, QuantType};
 use serde_json::json;
 use std::io::Cursor;
 
@@ -14,8 +14,22 @@ fn test_aligned_read_write() {
     };
 
     let tensor_shapes = vec![
-        ("weight_1".to_string(), vec![128, 128], DataType::F32, QuantType::None, vec![], 128 * 128 * 4),
-        ("weight_2".to_string(), vec![256, 256], DataType::F16, QuantType::None, vec![], 256 * 256 * 2),
+        (
+            "weight_1".to_string(),
+            vec![128, 128],
+            DataType::F32,
+            QuantType::None,
+            vec![],
+            128 * 128 * 4,
+        ),
+        (
+            "weight_2".to_string(),
+            vec![256, 256],
+            DataType::F16,
+            QuantType::None,
+            vec![],
+            256 * 256 * 2,
+        ),
     ];
 
     let mut buffer = Cursor::new(Vec::new());

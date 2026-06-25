@@ -6,3 +6,6 @@
 **/*.rs.bk
 Cargo.lock
 gemma-4-E2B-it/
+*.bin
+dotllm
+*.json

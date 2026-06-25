@@ -1,7 +1,7 @@
+use std::cell::UnsafeCell;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use std::collections::HashMap;
-use std::cell::UnsafeCell;
 
 // Token block length (typically 16 tokens per block in PagedAttention)
 pub const BLOCK_SIZE: usize = 16;
@@ -151,13 +151,15 @@ impl FlatArena {
     }
 
     pub unsafe fn allocate(&self, size: usize, align: usize) -> Option<*mut u8> {
+        let base_addr = self.buffer.as_ptr() as usize;
         let current_offset = *self.offset.get();
-        let aligned_offset = (current_offset + align - 1) & !(align - 1);
+        let current_addr = base_addr + current_offset;
+        let aligned_addr = (current_addr + align - 1) & !(align - 1);
+        let aligned_offset = aligned_addr - base_addr;
 
         if aligned_offset + size <= self.capacity {
             *self.offset.get() = aligned_offset + size;
-            let ptr = self.buffer.as_ptr() as *mut u8;
-            Some(ptr.add(aligned_offset))
+            Some(aligned_addr as *mut u8)
         } else {
             None // Out of memory in this pre-allocated arena
         }
@@ -204,6 +206,160 @@ impl<T> Drop for UnifiedPointer<T> {
     fn drop(&mut self) {
         unsafe {
             let _ = Box::from_raw(self.raw_ptr);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_physical_block_pool() {
+        let mut pool = PhysicalBlockPool::new(10);
+        assert_eq!(pool.total_blocks, 10);
+
+        let id = pool.allocate().unwrap();
+        assert_eq!(id, 9); // LIFO stack order pop
+        assert!(pool.share_block(id));
+
+        // Releasing once decrements ref count but does not free
+        pool.release(id);
+
+        // Releasing second time frees the block
+        pool.release(id);
+
+        let id2 = pool.allocate().unwrap();
+        assert_eq!(id2, 9); // Reclaimed!
+    }
+
+    #[test]
+    fn test_flat_arena() {
+        let arena = FlatArena::new(1024);
+        assert_eq!(arena.usage_bytes(), 0);
+
+        unsafe {
+            let ptr1 = arena.allocate(100, 8).unwrap();
+            assert!(ptr1 as usize % 8 == 0);
+            assert_eq!(arena.usage_bytes(), 100);
+
+            let ptr2 = arena.allocate(50, 64).unwrap();
+            assert!(ptr2 as usize % 64 == 0);
+
+            arena.reset();
+            assert_eq!(arena.usage_bytes(), 0);
+        }
+    }
+
+    #[test]
+    fn test_unified_pointer() {
+        let uptr = UnifiedPointer::new(42i32);
+        unsafe {
+            assert_eq!(*uptr.as_ref(), 42i32);
+            *uptr.as_mut() = 100;
+            assert_eq!(*uptr.as_ref(), 100i32);
+        }
+    }
+
+    #[test]
+    fn test_pool_zero_capacity() {
+        let mut pool = PhysicalBlockPool::new(0);
+        assert_eq!(pool.total_blocks, 0);
+        assert!(pool.allocate().is_none());
+        assert!(!pool.share_block(0));
+    }
+
+    #[test]
+    fn test_pool_allocate_exhaust_and_reuse() {
+        let mut pool = PhysicalBlockPool::new(3);
+        let a = pool.allocate().unwrap();
+        let b = pool.allocate().unwrap();
+        let c = pool.allocate().unwrap();
+        assert!(pool.allocate().is_none());
+        pool.release(b);
+        let reused = pool.allocate().unwrap();
+        assert_eq!(reused, b);
+    }
+
+    #[test]
+    fn test_pool_share_nonexistent() {
+        let mut pool = PhysicalBlockPool::new(5);
+        assert!(!pool.share_block(999));
+    }
+
+    #[test]
+    fn test_pool_release_nonexistent() {
+        let mut pool = PhysicalBlockPool::new(5);
+        pool.release(999); // should not panic
+    }
+
+    #[test]
+    fn test_radix_tree_empty_cache() {
+        let cache = RadixTreeCache::new();
+        let tokens = vec![1u32, 2, 3];
+        let (matched, blocks) = cache.match_prefix(&tokens);
+        assert_eq!(matched, 0);
+        assert!(blocks.is_empty());
+    }
+
+    #[test]
+    fn test_radix_tree_empty_tokens() {
+        let cache = RadixTreeCache::new();
+        let (matched, blocks) = cache.match_prefix(&[]);
+        assert_eq!(matched, 0);
+        assert!(blocks.is_empty());
+    }
+
+    #[test]
+    fn test_arena_zero_capacity() {
+        let arena = FlatArena::new(0);
+        assert_eq!(arena.usage_bytes(), 0);
+        unsafe {
+            assert!(arena.allocate(1, 1).is_none());
+        }
+    }
+
+    #[test]
+    fn test_arena_allocate_exact_capacity() {
+        let arena = FlatArena::new(64);
+        unsafe {
+            let ptr = arena.allocate(64, 1).unwrap();
+            assert!(!ptr.is_null());
+            assert_eq!(arena.usage_bytes(), 64);
+            assert!(arena.allocate(1, 1).is_none());
+        }
+    }
+
+    #[test]
+    fn test_arena_oversize_allocation() {
+        let arena = FlatArena::new(16);
+        unsafe {
+            assert!(arena.allocate(32, 1).is_none());
+        }
+    }
+
+    #[test]
+    fn test_arena_multiple_resets() {
+        let arena = FlatArena::new(128);
+        unsafe {
+            arena.allocate(40, 8).unwrap();
+            arena.reset();
+            assert_eq!(arena.usage_bytes(), 0);
+            arena.allocate(80, 4).unwrap();
+            assert_eq!(arena.usage_bytes(), 80);
+            arena.reset();
+        }
+        assert_eq!(arena.usage_bytes(), 0);
+    }
+
+    #[test]
+    fn test_unified_pointer_large_type_no_crash() {
+        let data = vec![1u8; 10000];
+        let uptr = UnifiedPointer::new(data);
+        unsafe {
+            let retrieved = uptr.as_ref();
+            assert_eq!(retrieved.len(), 10000);
+            assert_eq!(retrieved[0], 1);
         }
     }
 }

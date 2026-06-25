@@ -1,10 +1,10 @@
 pub mod cpu;
-pub mod gpu;
 pub mod fused;
+pub mod gpu;
 
-use llm_hw::{HardwareProfile, CpuBackplane};
+use llm_hw::{CpuBackplane, HardwareProfile};
 
-#[derive(Debug)]
+#[derive(Debug, Copy, Clone)]
 pub enum KernelTarget {
     CudaWarpMma,
     AppleSme,

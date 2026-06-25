@@ -6,5 +6,10 @@ edition = "2021"
 [dependencies]
 llm-engine = { path = "../llm-engine" }
 llm-memory = { path = "../llm-memory" }
+llm-hw = { path = "../llm-hw" }
 crossbeam = { workspace = true }
 rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]

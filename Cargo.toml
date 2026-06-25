@@ -23,3 +23,10 @@ clap = { version = "4.4", features = ["derive"] }
 # CubeCL for GPU/CPU JIT compiler infrastructure
 cubecl = { version = "0.1.0" }
 tokenizers = { version = "0.20", default-features = false, features = ["onig"] }
+zstd = { version = "0.13", default-features = false }
+rayon = "1.8"
+candle-core = "0.8.4"
+candle-nn = "0.8.4"
+candle-transformers = "0.8.4"
+half = { version = "2.4", features = ["bytemuck"] }
+
